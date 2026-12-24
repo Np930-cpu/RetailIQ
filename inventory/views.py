@@ -12,7 +12,7 @@ def stock_in(request):
     
     product_id=request.data.get('product_id')
     quantity=request.data.get('quantity')
-    notes=request.data.get('notes')
+    notes=request.data.get('notes', '')
     if not product_id or not quantity:
         return Response({'error':'Product_id and quantity are required'},
                             status=400
@@ -61,7 +61,7 @@ def stock_in(request):
 def stock_out(request):
     
     product_id=request.data.get('product_id')
-    notes=request.data.get('notes')
+    notes=request.data.get('notes', '')
     quantity=request.data.get('quantity')
     if not product_id or not quantity:
         return Response(
