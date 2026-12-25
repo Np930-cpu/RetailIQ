@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /login
+Allow: /assets/
+Allow: /favicon.svg
+Allow: /retailq-logo.svg
+Allow: /og-retailq.png
+Allow: /sitemap.xml
+Disallow: /products
+Disallow: /categories
+Disallow: /customers
+Disallow: /orders
+Disallow: /inventory
+Disallow: /analytics
+Disallow: /
+
+Sitemap: /sitemap.xml

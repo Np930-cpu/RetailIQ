@@ -1,25 +1,26 @@
-from rest_framework.generics import ListCreateAPIView,RetrieveAPIView,RetrieveUpdateAPIView
-from orders.models import Order
-from inventory.models import StockMovement
-from products.models import Product
 from django.db import transaction
-from orders.serializers import OrderSerializer
-from rest_framework.decorators import api_view,permission_classes
-from rest_framework.response import Response
-from rest_framework.permissions import IsAdminUser
+from django.utils import timezone
 from rest_framework import serializers
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.generics import ListCreateAPIView, RetrieveAPIView, RetrieveUpdateAPIView
+from rest_framework.permissions import IsAdminUser
+from rest_framework.response import Response
+from inventory.models import StockMovement
+from orders.models import Order, Receipt
+from orders.serializers import OrderSerializer, ReceiptSerializer
+from products.models import Product
 
 class OrderCreateAPIView(ListCreateAPIView):
     permission_classes=[IsAdminUser]
-    queryset=Order.objects.select_related('customer').prefetch_related('item')
+    queryset=Order.objects.select_related('customer', 'receipt').prefetch_related('item')
     serializer_class=OrderSerializer
 class OrderDetailAPIView(RetrieveAPIView):
     permission_classes = [IsAdminUser]
-    queryset=Order.objects.select_related('customer').prefetch_related('item')
+    queryset=Order.objects.select_related('customer', 'receipt').prefetch_related('item')
     serializer_class = OrderSerializer
 class OrderUpdateAPIView(RetrieveUpdateAPIView):
     permission_classes=[IsAdminUser]
-    queryset=Order.objects.select_related('customer').prefetch_related('item')
+    queryset=Order.objects.select_related('customer', 'receipt').prefetch_related('item')
     serializer_class=OrderSerializer
     def perform_update(self, serializer):
         if serializer.instance.status in ['completed', 'cancelled']:
@@ -128,4 +129,80 @@ def cancel_order(request,order_id):
     'message': 'Order cancelled successfully',
     'order_id': order.id,
     'order_status': order.status }, status=200)
-                
+
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAdminUser])
+def order_receipt(request, order_id):
+    if request.method == 'GET':
+        if not Order.objects.filter(id=order_id).exists():
+            return Response({'error': 'Order not found'}, status=404)
+        try:
+            receipt = (
+                Receipt.objects.select_related('order', 'order__customer', 'issued_by')
+                .prefetch_related('order__item__product')
+                .get(order_id=order_id)
+            )
+        except Receipt.DoesNotExist:
+            return Response(
+                {'error': 'Receipt has not been generated for this order yet'},
+                status=404,
+            )
+        return Response(ReceiptSerializer(receipt).data, status=200)
+
+    # POST: Strictly restricted to completed orders, idempotent (one permanent receipt per order)
+    with transaction.atomic():
+        try:
+            order = Order.objects.select_for_update().select_related('customer').get(id=order_id)
+        except Order.DoesNotExist:
+            return Response({'error': 'Order not found'}, status=404)
+
+        if order.status != 'completed':
+            return Response(
+                {'error': 'Receipts can only be generated for completed orders.'},
+                status=400,
+            )
+
+        staff_user = request.user if request.user and request.user.is_authenticated else None
+        receipt, created = Receipt.objects.get_or_create(
+            order=order,
+            defaults={'issued_by': staff_user},
+        )
+        receipt = (
+            Receipt.objects.select_related('order', 'order__customer', 'issued_by')
+            .prefetch_related('order__item__product')
+            .get(pk=receipt.pk)
+        )
+        return Response(ReceiptSerializer(receipt).data, status=201 if created else 200)
+
+
+@api_view(['POST'])
+@permission_classes([IsAdminUser])
+def reprint_receipt(request, order_id):
+    with transaction.atomic():
+        try:
+            receipt = Receipt.objects.select_for_update().get(order_id=order_id)
+        except Receipt.DoesNotExist:
+            if not Order.objects.filter(id=order_id).exists():
+                return Response({'error': 'Order not found'}, status=404)
+            return Response(
+                {'error': 'Receipt has not been generated for this order yet'},
+                status=404,
+            )
+
+        if receipt.order.status != 'completed':
+            return Response(
+                {'error': 'Only receipts for completed orders can be reprinted.'},
+                status=400,
+            )
+
+        receipt.reprint_count += 1
+        receipt.last_printed_at = timezone.now()
+        receipt.save(update_fields=['reprint_count', 'last_printed_at'])
+
+        receipt = (
+            Receipt.objects.select_related('order', 'order__customer', 'issued_by')
+            .prefetch_related('order__item__product')
+            .get(pk=receipt.pk)
+        )
+        return Response(ReceiptSerializer(receipt).data, status=200)

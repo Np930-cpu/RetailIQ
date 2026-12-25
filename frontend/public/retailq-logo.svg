@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <defs>
+    <linearGradient id="rq-mark" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#153868" />
+      <stop offset="100%" stop-color="#2E62A6" />
+    </linearGradient>
+  </defs>
+  <rect width="40" height="40" rx="10" fill="url(#rq-mark)" />
+  <rect x="9.5" y="21" width="4.5" height="9" rx="1.5" fill="#7DD3FC" />
+  <rect x="17.75" y="14.5" width="4.5" height="15.5" rx="1.5" fill="#FFFFFF" />
+  <rect x="26" y="10" width="4.5" height="20" rx="1.5" fill="#38BDF8" />
+</svg>

@@ -19,3 +19,18 @@ db.sqlite3
 # Django generated files
 staticfiles/
 media/
+
+# Node.js dependencies
+node_modules/
+
+# Frontend build output
+dist/
+build/
+
+# Vite cache
+.vite/
+
+# Frontend environment files
+.env.local
+.env.development.local
+.env.production.local
