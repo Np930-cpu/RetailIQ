@@ -17,7 +17,7 @@ import { useAuth } from '../../hooks/useAuth';
 const NAV_GROUPS = [
   {
     label: 'Overview',
-    items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true }],
+    items: [{ to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true }],
   },
   {
     label: 'Operations',

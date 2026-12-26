@@ -12,7 +12,7 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 
 const ROUTE_META = [
-  { match: /^\/$/, section: 'Overview', title: 'Dashboard' },
+  { match: /^\/dashboard/, section: 'Overview', title: 'Dashboard' },
   { match: /^\/orders\/new/, section: 'Operations', title: 'Create Order' },
   { match: /^\/orders\/\d+\/edit/, section: 'Operations', title: 'Edit Order' },
   { match: /^\/orders\/\d+\/receipt/, section: 'Operations', title: 'Order Receipt' },

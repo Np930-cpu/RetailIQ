@@ -5,12 +5,13 @@ Allow: /favicon.svg
 Allow: /retailq-logo.svg
 Allow: /og-retailq.png
 Allow: /sitemap.xml
+Disallow: /dashboard
 Disallow: /products
 Disallow: /categories
 Disallow: /customers
 Disallow: /orders
 Disallow: /inventory
 Disallow: /analytics
-Disallow: /
+Allow: /$
 
 Sitemap: /sitemap.xml
